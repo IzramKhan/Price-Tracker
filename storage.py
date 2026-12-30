@@ -41,3 +41,10 @@ def get_last_price(conn: sqlite3.Connection, url: str) -> float | None:
         (url,),
     ).fetchone()
     return row[0] if row else None
+
+def get_history(conn: sqlite3.Connection, url: str) -> list[tuple[str, float]]:
+    '''Return (checked_at, price) for every check of ``url``, oldest first.'''
+    return conn.execute(
+        'SELECT checked_at, price FROM price_history WHERE product_url = ? ORDER BY id',
+        (url,),
+    ).fetchall()

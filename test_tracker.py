@@ -244,3 +244,15 @@ def test_version_option_prints_the_version_and_exits(capsys):
 
     assert error.value.code == 0
     assert main.VERSION in capsys.readouterr().out
+
+def test_history_lists_saved_prices_without_downloading(monkeypatch, tmp_path, capsys):
+    db = tmp_path / "prices.db"
+    run_main(monkeypatch, db, "51.77")
+    run_main(monkeypatch, db, "49.00")
+    monkeypatch.setattr(main, "get_page", lambda url: pytest.fail("page was downloaded"))
+    capsys.readouterr()
+
+    assert main.main([URL, "--db", str(db), "--history"]) == 0
+
+    output = capsys.readouterr().out
+    assert output.index("51.77") < output.index("49.00")
